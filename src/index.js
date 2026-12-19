@@ -22,7 +22,7 @@ import { base64 } from 'multiformats/bases/base64'
 
 /**
  * @template T
- * @param {ByteView<T> | ArrayBufferView<T>} buf
+ * @param {ByteView<T> | ArrayBufferView<T> | ArrayBuffer | globalThis.ArrayBufferView} buf
  * @returns {ByteView<T>}
  */
 function toByteView (buf) {
@@ -33,7 +33,7 @@ function toByteView (buf) {
     return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
   }
 
-  return buf
+  return /** @type {ByteView<T>} */ (buf)
 }
 
 /**
@@ -265,7 +265,7 @@ export const encode = (node) => cborgJson.encode(node, encodeOptions)
 
 /**
  * @template T
- * @param {ByteView<T> | ArrayBufferView<T>} data
+ * @param {ByteView<T> | ArrayBufferView<T> | ArrayBuffer | globalThis.ArrayBufferView} data
  * @returns {T}
  */
 export const decode = (data) => {
