@@ -268,6 +268,12 @@ describe('basic dag-json', () => {
     }
   })
 
+  it('decode accepts DataView and other ArrayBufferView inputs', () => {
+    const encoded = encode({ hello: 'world' })
+    const dv = new DataView(encoded.buffer, encoded.byteOffset, encoded.byteLength)
+    same(decode(dv), { hello: 'world' })
+  })
+
   it('reject duplicate map keys', () => {
     assert.throws(() => decode(utf8Encode('{"foo":1,"foo":2,"bar":3}')), /found repeat map key "foo"/)
   })

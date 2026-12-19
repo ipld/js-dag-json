@@ -22,15 +22,18 @@ import { base64 } from 'multiformats/bases/base64'
 
 /**
  * @template T
- * @param {ByteView<T> | ArrayBufferView<T>} buf
+ * @param {ByteView<T> | ArrayBufferView<T> | ArrayBuffer | globalThis.ArrayBufferView} buf
  * @returns {ByteView<T>}
  */
 function toByteView (buf) {
   if (buf instanceof ArrayBuffer) {
     return new Uint8Array(buf, 0, buf.byteLength)
   }
+  if (ArrayBuffer.isView(buf) && !(buf instanceof Uint8Array)) {
+    return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
+  }
 
-  return buf
+  return /** @type {ByteView<T>} */ (buf)
 }
 
 /**
@@ -262,13 +265,13 @@ export const encode = (node) => cborgJson.encode(node, encodeOptions)
 
 /**
  * @template T
- * @param {ByteView<T> | ArrayBufferView<T>} data
+ * @param {ByteView<T> | ArrayBufferView<T> | ArrayBuffer | globalThis.ArrayBufferView} data
  * @returns {T}
  */
 export const decode = (data) => {
   const buf = toByteView(data)
   // the tokenizer is stateful so we need a single instance of it
-  const options = Object.assign(decodeOptions, { tokenizer: new DagJsonTokenizer(buf, decodeOptions) })
+  const options = { ...decodeOptions, tokenizer: new DagJsonTokenizer(buf, decodeOptions) }
   return cborgJson.decode(buf, options)
 }
 
