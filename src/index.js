@@ -29,6 +29,9 @@ function toByteView (buf) {
   if (buf instanceof ArrayBuffer) {
     return new Uint8Array(buf, 0, buf.byteLength)
   }
+  if (ArrayBuffer.isView(buf) && !(buf instanceof Uint8Array)) {
+    return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
+  }
 
   return buf
 }
@@ -268,7 +271,7 @@ export const encode = (node) => cborgJson.encode(node, encodeOptions)
 export const decode = (data) => {
   const buf = toByteView(data)
   // the tokenizer is stateful so we need a single instance of it
-  const options = Object.assign(decodeOptions, { tokenizer: new DagJsonTokenizer(buf, decodeOptions) })
+  const options = { ...decodeOptions, tokenizer: new DagJsonTokenizer(buf, decodeOptions) }
   return cborgJson.decode(buf, options)
 }
 
